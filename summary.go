@@ -30,7 +30,7 @@ func cmdSummary(args []string) int {
 	setup := fs.String("setup", "", "")
 	code := fs.Int("exit", 1, "")
 	if err := fs.Parse(args); err != nil {
-		return fail("%v", err)
+		return flagFail(fs, err)
 	}
 	if fs.NArg() != 1 {
 		return fail("give the file that holds the command's output")
