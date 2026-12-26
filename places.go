@@ -100,7 +100,7 @@ func cmdPlace(place string, args []string) int {
 	x.add(fs)
 	script := fs.String("c", "", "")
 	if err := fs.Parse(args); err != nil {
-		return fail("%v", err)
+		return flagFail(fs, err)
 	}
 	if (*script == "") == (fs.NArg() == 0) {
 		return fail("give one command, like: whynot %s -- ./backup.sh", place)
@@ -139,7 +139,7 @@ func cmdEnv(args []string) int {
 	fs := newFlags("env")
 	out := fs.String("o", "", "")
 	if err := fs.Parse(args); err != nil {
-		return fail("%v", err)
+		return flagFail(fs, err)
 	}
 	if fs.NArg() > 0 {
 		return fail("env takes no command. To run one, use: whynot record")
@@ -164,7 +164,7 @@ func cmdEnv(args []string) int {
 func cmdDiff(args []string) int {
 	fs := newFlags("diff")
 	if err := fs.Parse(args); err != nil {
-		return fail("%v", err)
+		return flagFail(fs, err)
 	}
 	if fs.NArg() < 1 || fs.NArg() > 2 {
 		return fail("give one saved setup to compare with this shell, or two to compare with each other")
