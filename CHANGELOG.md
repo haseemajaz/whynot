@@ -5,6 +5,10 @@ a minor version may change how commands behave.
 
 ## Unreleased
 
+### Changed
+- When an option is wrong, whynot now names it the way the help writes it and
+  points to that command's help. Thanks to Haseem Ajaz (@haseemajaz).
+
 ## 0.5.0 - 2026-12-26
 
 ### Security

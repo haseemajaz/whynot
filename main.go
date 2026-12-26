@@ -472,12 +472,33 @@ func cmdClean() int {
 	return 0
 }
 
+// optionName writes an option the way the help does: one dash for a
+// one-letter name such as -o, two for a longer one such as --timeout.
+func optionName(name string) string {
+	if len(name) == 1 {
+		return "-" + name
+	}
+	return "--" + name
+}
+
 func flagFail(fs *flag.FlagSet, err error) int {
 	msg := err.Error()
 	if name, ok := strings.CutPrefix(msg, "flag provided but not defined: -"); ok {
-		msg = "unknown option --" + name
+		msg = "unknown option " + optionName(name)
+	} else if name, ok := strings.CutPrefix(msg, "flag needs an argument: -"); ok {
+		msg = "option " + optionName(name) + " needs a value"
+	} else if rest, ok := strings.CutPrefix(msg, "invalid boolean value "); ok {
+		// Go says: invalid boolean value "maybe" for -json: parse error
+		if value, tail, ok := strings.Cut(rest, " for -"); ok {
+			name, tail, _ := strings.Cut(tail, ":")
+			msg = "invalid value " + value + " for option " + optionName(name) + ":" + tail
+		}
 	} else if rest, ok := strings.CutPrefix(msg, "invalid value "); ok {
-		msg = "invalid value " + strings.Replace(rest, " for flag -", " for option --", 1)
+		// Go says: invalid value "abc" for flag -timeout: parse error
+		if value, tail, ok := strings.Cut(rest, " for flag -"); ok {
+			name, tail, _ := strings.Cut(tail, ":")
+			msg = "invalid value " + value + " for option " + optionName(name) + ":" + tail
+		}
 	}
 	return fail("%s. See: whynot help %s", msg, fs.Name())
 }
